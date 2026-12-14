@@ -1,0 +1,180 @@
+{% extends "base.html" %}
+{% block title %}Ôn siêu gọn – CTK46MMT{% endblock %}
+{% block content %}
+<div class="gon-header">
+  <h1>⚡ Ôn siêu gọn – Ngày thi</h1>
+  <p class="muted">Tóm tắt then chốt toàn bộ kiến thức. Đọc 15–20 phút trước khi thi.</p>
+</div>
+
+<!-- 1. Cloud -->
+<section class="gon-block">
+  <h2>1. Điện toán đám mây (Cloud Computing)</h2>
+  <div class="gon-card">
+    <p><strong>Định nghĩa:</strong> Mô hình cung cấp tài nguyên tính toán (máy chủ, lưu trữ, mạng, phần mềm…) qua Internet, theo yêu cầu, trả tiền theo mức dùng.</p>
+    <p><strong>5 đặc tính NIST:</strong></p>
+    <ul>
+      <li>On-demand self-service (tự phục vụ theo nhu cầu)</li>
+      <li>Broad network access (truy cập mạng rộng)</li>
+      <li>Resource pooling (gộp chung tài nguyên)</li>
+      <li>Rapid elasticity (co giãn nhanh)</li>
+      <li>Measured service (đo lường dịch vụ)</li>
+    </ul>
+  </div>
+</section>
+
+<!-- 2. Service models -->
+<section class="gon-block">
+  <h2>2. Mô hình dịch vụ</h2>
+  <div class="gon-grid">
+    <div class="gon-card">
+      <h3>IaaS</h3>
+      <p>Hạ tầng (máy ảo, lưu trữ, mạng). User quản lý OS + app.</p>
+      <p class="tip">Ví dụ: EC2, Azure VM</p>
+    </div>
+    <div class="gon-card">
+      <h3>PaaS</h3>
+      <p>Nền tảng + runtime. User chỉ code app.</p>
+      <p class="tip">Ví dụ: Elastic Beanstalk, Heroku</p>
+    </div>
+    <div class="gon-card">
+      <h3>SaaS</h3>
+      <p>Phần mềm hoàn chỉnh, dùng qua trình duyệt.</p>
+      <p class="tip">Ví dụ: Gmail, Office 365</p>
+    </div>
+  </div>
+  <p class="gon-note">Mẹo nhớ: <strong>Pizza</strong> — IaaS (tự nướng), PaaS (nhận bột + lò), SaaS (giao tận miệng).</p>
+</section>
+
+<!-- 3. Deployment -->
+<section class="gon-block">
+  <h2>3. Mô hình triển khai</h2>
+  <div class="gon-grid">
+    <div class="gon-card"><h3>Public</h3><p>Dùng chung, nhà cung cấp quản lý. Rẻ, co giãn tốt.</p></div>
+    <div class="gon-card"><h3>Private</h3><p>Riêng cho 1 tổ chức. Bảo mật cao, tốn kém.</p></div>
+    <div class="gon-card"><h3>Hybrid</h3><p>Kết hợp Public + Private.</p></div>
+    <div class="gon-card"><h3>Community</h3><p>Chia sẻ cho nhóm tổ chức có chung mục tiêu.</p></div>
+  </div>
+</section>
+
+<!-- 4. Virtualization -->
+<section class="gon-block">
+  <h2>4. Ảo hóa (Virtualization)</h2>
+  <div class="gon-card">
+    <p><strong>Định nghĩa:</strong> Tạo phiên bản ảo của tài nguyên vật lý (máy chủ, lưu trữ, mạng) để chạy nhiều hệ thống trên 1 phần cứng.</p>
+    <p><strong>Lợi ích:</strong> Tiết kiệm chi phí · Tận dụng tài nguyên · Dễ quản lý · HA · Snapshot · Migration.</p>
+  </div>
+</section>
+
+<!-- 5. Hypervisor -->
+<section class="gon-block">
+  <h2>5. Hypervisor</h2>
+  <div class="gon-grid">
+    <div class="gon-card">
+      <h3>Type 1 (Bare-metal)</h3>
+      <p>Chạy trực tiếp trên phần cứng. Hiệu năng cao, dùng server.</p>
+      <p class="tip">ESXi, Hyper-V, Xen</p>
+    </div>
+    <div class="gon-card">
+      <h3>Type 2 (Hosted)</h3>
+      <p>Chạy trên OS sẵn có. Dễ cài, dùng desktop/lab.</p>
+      <p class="tip">VMware Workstation, VirtualBox</p>
+    </div>
+  </div>
+</section>
+
+<!-- 6. Key tech -->
+<section class="gon-block">
+  <h2>6. Công nghệ quan trọng</h2>
+  <div class="gon-card">
+    <ul class="gon-list">
+      <li><strong>Live Migration / vMotion:</strong> Di chuyển VM đang chạy sang host khác <em>không downtime</em>.</li>
+      <li><strong>Snapshot:</strong> Chụp trạng thái VM tại 1 thời điểm (để rollback).</li>
+      <li><strong>HA (High Availability):</strong> Tự khởi động lại VM trên host khác khi host chết → downtime ngắn.</li>
+      <li><strong>FT (Fault Tolerance):</strong> VM secondary chạy song song → <em>zero downtime</em>.</li>
+      <li><strong>DR (Disaster Recovery):</strong> Phục hồi khi thảm họa (thường nhiều Region).</li>
+    </ul>
+    <p class="gon-note">Mẹo: <strong>vMotion</strong> = chuyển nhà · <strong>HA</strong> = cứu hộ · <strong>FT</strong> = song sinh.</p>
+  </div>
+</section>
+
+<!-- 7. Container -->
+<section class="gon-block">
+  <h2>7. Container (Docker)</h2>
+  <div class="gon-card">
+    <p>Đóng gói app + thư viện thành 1 đơn vị nhẹ, chạy trên chung Kernel host.</p>
+    <table class="gon-table">
+      <tr><th></th><th>Container</th><th>VM</th></tr>
+      <tr><td>Kernel</td><td>Chung host</td><td>Riêng từng VM</td></tr>
+      <tr><td>Khởi động</td><td>Giây</td><td>Phút</td></tr>
+      <tr><td>Nặng</td><td>Rất nhẹ</td><td>Nặng hơn</td></tr>
+      <tr><td>Cách ly</td><td>Process-level</td><td>Phần cứng ảo</td></tr>
+    </table>
+  </div>
+</section>
+
+<!-- 8. Storage -->
+<section class="gon-block">
+  <h2>8. Lưu trữ</h2>
+  <div class="gon-grid">
+    <div class="gon-card"><h3>DAS</h3><p>Gắn trực tiếp máy chủ. Đơn giản, không chia sẻ.</p></div>
+    <div class="gon-card"><h3>NAS</h3><p>File-level qua mạng (NFS/SMB). Dễ share file.</p></div>
+    <div class="gon-card"><h3>SAN</h3><p>Block-level tốc độ cao (iSCSI/FC). Database, VM.</p></div>
+  </div>
+  <div class="gon-card" style="margin-top:0.75rem">
+    <p><strong>RAID nhanh:</strong></p>
+    <ul>
+      <li><strong>RAID 0:</strong> Striping – nhanh, không an toàn</li>
+      <li><strong>RAID 1:</strong> Mirroring – an toàn, tốn dung lượng</li>
+      <li><strong>RAID 5:</strong> Striping + parity – cân bằng (cần ≥3 đĩa)</li>
+      <li><strong>RAID 10:</strong> 1+0 – vừa nhanh vừa an toàn (cần ≥4 đĩa)</li>
+    </ul>
+  </div>
+</section>
+
+<!-- 9. AWS -->
+<section class="gon-block">
+  <h2>9. AWS – Kiến trúc & dịch vụ</h2>
+  <div class="gon-card">
+    <ul class="gon-list">
+      <li><strong>Region:</strong> Vùng địa lý (nhiều AZ)</li>
+      <li><strong>Availability Zone (AZ):</strong> Trung tâm dữ liệu độc lập trong Region</li>
+      <li><strong>Edge Location:</strong> Điểm cache CDN (CloudFront)</li>
+    </ul>
+    <p class="gon-note">HA → nhiều <strong>AZ</strong> · DR → nhiều <strong>Region</strong></p>
+  </div>
+  <div class="gon-grid" style="margin-top:0.75rem">
+    <div class="gon-card"><h3>EC2</h3><p>Máy ảo (IaaS)</p></div>
+    <div class="gon-card"><h3>S3</h3><p>Object storage (file, backup, static web)</p></div>
+    <div class="gon-card"><h3>EBS</h3><p>Ổ đĩa block gắn EC2</p></div>
+    <div class="gon-card"><h3>VPC</h3><p>Mạng riêng ảo</p></div>
+    <div class="gon-card"><h3>IAM</h3><p>Quản lý user/role/quyền</p></div>
+    <div class="gon-card"><h3>Security Group</h3><p>Firewall stateful cho instance</p></div>
+  </div>
+  <div class="gon-card" style="margin-top:0.75rem">
+    <p><strong>Auto Scaling</strong> + <strong>Load Balancer</strong> + <strong>CloudWatch</strong> = co giãn + phân tải + giám sát.</p>
+  </div>
+</section>
+
+<!-- 10. Best practices -->
+<section class="gon-block">
+  <h2>10. Best practices & khái niệm nâng cao</h2>
+  <div class="gon-card">
+    <ul class="gon-list">
+      <li>Thiết kế <strong>nhiều AZ</strong> để HA</li>
+      <li>Backup + kiểm tra restore thường xuyên</li>
+      <li>Nguyên tắc <strong>least privilege</strong> (IAM)</li>
+      <li>Mã hóa dữ liệu at-rest & in-transit</li>
+      <li><strong>CAP Theorem:</strong> Consistency – Availability – Partition tolerance (chỉ chọn được 2)</li>
+      <li><strong>Scale up</strong> = tăng tài nguyên 1 máy · <strong>Scale out</strong> = thêm máy</li>
+    </ul>
+  </div>
+</section>
+
+<div class="gon-footer-note">
+  <p>In trang này hoặc đọc 2–3 lần trước khi vào phòng thi. Chúc bạn thi tốt!</p>
+  <div style="display:flex;gap:0.75rem;flex-wrap:wrap;margin-top:0.75rem">
+    <a href="/quiz?section=G" class="btn btn-primary">⚡ Quiz Ôn siêu gọn (4 bước) →</a>
+    <a href="/quiz" class="btn btn-secondary">Quiz theo chương A–D</a>
+  </div>
+</div>
+{% endblock %}

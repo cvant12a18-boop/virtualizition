@@ -1,0 +1,54 @@
+{% extends "base.html" %}
+{% block title %}Câu {{ q.id }} – {{ q.question }}{% endblock %}
+{% block content %}
+<div style="margin-bottom:0.75rem;display:flex;justify-content:space-between;flex-wrap:wrap;gap:0.5rem">
+  <a href="/section/{{ q.section }}">← Phần {{ q.section }}</a>
+  <span class="badge-sec" style="background:{{ sections[q.section].color }}">{{ sections[q.section].name }}</span>
+</div>
+
+<div class="card">
+  <h2>Câu {{ q.id }}. {{ q.question }}</h2>
+
+  <button class="btn btn-secondary reveal-btn" id="revealBtn" onclick="toggleAnswer()">Hiện ý chính (hoặc nhấn Space)</button>
+
+  <div id="answer" class="hidden-answer">
+    <div class="key-box">{{ q.key }}</div>
+    <ul class="points">
+      {% for p in q.points %}
+      <li>{{ p }}</li>
+      {% endfor %}
+    </ul>
+    {% if q.tip %}
+    <div class="tip">💡 Mẹo nhớ: {{ q.tip }}</div>
+    {% endif %}
+  </div>
+</div>
+
+<div class="nav-btns">
+  {% if prev_id %}
+  <a href="/q/{{ prev_id }}" class="btn btn-secondary">← Câu {{ prev_id }}</a>
+  {% endif %}
+  {% if next_id %}
+  <a href="/q/{{ next_id }}" class="btn btn-primary">Câu {{ next_id }} →</a>
+  {% endif %}
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+  let shown = false;
+  function toggleAnswer() {
+    const el = document.getElementById('answer');
+    const btn = document.getElementById('revealBtn');
+    shown = !shown;
+    el.classList.toggle('hidden-answer', !shown);
+    btn.textContent = shown ? 'Ẩn ý chính' : 'Hiện ý chính (hoặc nhấn Space)';
+  }
+  document.addEventListener('keydown', e => {
+    if (e.code === 'Space' && e.target === document.body) {
+      e.preventDefault();
+      toggleAnswer();
+    }
+  });
+</script>
+{% endblock %}

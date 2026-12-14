@@ -1,0 +1,257 @@
+{% extends "base.html" %}
+{% block title %}Chương {{ section }} – Quiz ôn{% endblock %}
+{% block content %}
+<div style="margin-bottom:1rem;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:0.5rem">
+  <a href="/quiz">← Chọn chương khác</a>
+  <span class="badge-sec" style="background:{{ info.color }}">Chương {{ section }} · {{ info.name }}</span>
+</div>
+
+<div class="card">
+  <h2>Chương {{ section }}: {{ info.name }}</h2>
+  <p style="color:var(--muted);margin-bottom:0.75rem">
+    <strong>Cùng một ý</strong> làm 4 bước:
+    <strong>🟢 Dễ → 🟡 TB → 🔴 Điền chỗ → ✍️ Tự luận (viết cả đáp án)</strong>.
+    Mức tự luận giống thi thật – viết xong đối chiếu đáp án chuẩn.
+  </p>
+  <div style="display:flex;flex-wrap:wrap;gap:0.4rem;margin-bottom:0.75rem">
+    <a href="/quiz?section={{ section }}" class="btn btn-sm {% if not level %}btn-primary{% else %}btn-secondary{% endif %}">Cả chương ({{ counts.total }})</a>
+    <a href="/quiz?section={{ section }}&level=easy" class="btn btn-sm {% if level == 'easy' %}btn-primary{% else %}btn-secondary{% endif %}">🟢 Dễ ({{ counts.easy }})</a>
+    <a href="/quiz?section={{ section }}&level=medium" class="btn btn-sm {% if level == 'medium' %}btn-primary{% else %}btn-secondary{% endif %}">🟡 TB ({{ counts.medium }})</a>
+    <a href="/quiz?section={{ section }}&level=hard" class="btn btn-sm {% if level == 'hard' %}btn-primary{% else %}btn-secondary{% endif %}">🔴 Điền chỗ ({{ counts.hard }})</a>
+    <a href="/quiz?section={{ section }}&level=write" class="btn btn-sm {% if level == 'write' %}btn-primary{% else %}btn-secondary{% endif %}">✍️ Tự luận ({{ counts.write }})</a>
+  </div>
+  <div style="display:flex;gap:1.25rem;flex-wrap:wrap;align-items:center">
+    <span id="scoreBoard" style="font-weight:700;color:var(--accent);font-size:1.1rem">Đúng: 0 / 0</span>
+    <div class="progress-bar" style="flex:1;min-width:120px;max-width:280px;margin:0">
+      <div class="fill" id="progressFill" style="width:0%"></div>
+    </div>
+  </div>
+</div>
+
+{% set ns = namespace(prev_qid=-1) %}
+{% for item in items %}
+  {% if item.qid != ns.prev_qid %}
+    {% set ns.prev_qid = item.qid %}
+    <h3 style="margin:1.75rem 0 0.6rem;padding:0.55rem 0.85rem;background:var(--card2);border-radius:8px;font-size:1rem;border-left:4px solid var(--accent)">
+      📌 Câu gốc {{ item.qid }}: {{ item.question }}
+    </h3>
+  {% endif %}
+
+<div class="quiz-item"
+     data-idx="{{ loop.index0 }}"
+     data-type="{{ item.type }}"
+     data-correct="{{ item.correct | e }}"
+     data-answers="{{ (item.answers if item.answers is defined else []) | tojson | forceescape }}"
+     data-qid="{{ item.qid }}"
+     data-explain="{{ item.explain | e }}"
+     data-key="{{ item.key | e }}"
+     data-tip="{{ item.tip | e }}"
+     data-points="{{ (item.points if item.points is defined else []) | tojson | forceescape }}">
+  <div style="display:flex;gap:0.6rem;align-items:flex-start;margin-bottom:0.75rem">
+    <span class="num" style="background:var(--card2);color:var(--accent);font-weight:700;min-width:2rem;height:2rem;display:flex;align-items:center;justify-content:center;border-radius:6px;flex-shrink:0">{{ loop.index }}</span>
+    <div style="flex:1">
+      <div style="display:flex;flex-wrap:wrap;gap:0.4rem;align-items:center;margin-bottom:0.35rem">
+        {% if item.level == 'easy' %}
+          <span style="background:#059669;color:#fff;padding:0.15rem 0.5rem;border-radius:5px;font-size:0.75rem;font-weight:600">🟢 Bước 1 · Dễ</span>
+        {% elif item.level == 'medium' %}
+          <span style="background:#d97706;color:#fff;padding:0.15rem 0.5rem;border-radius:5px;font-size:0.75rem;font-weight:600">🟡 Bước 2 · Trung bình</span>
+        {% elif item.level == 'hard' %}
+          <span style="background:#dc2626;color:#fff;padding:0.15rem 0.5rem;border-radius:5px;font-size:0.75rem;font-weight:600">🔴 Bước 3 · Điền chỗ</span>
+        {% else %}
+          <span style="background:#7c3aed;color:#fff;padding:0.15rem 0.5rem;border-radius:5px;font-size:0.75rem;font-weight:600">✍️ Bước 4 · Tự luận (viết cả đáp án)</span>
+        {% endif %}
+        <span style="font-size:0.75rem;color:var(--muted)">Câu gốc {{ item.qid }}</span>
+      </div>
+      <div class="mcq-prompt">{{ item.prompt }}</div>
+    </div>
+  </div>
+
+  {% if item.type == 'mcq' %}
+  <div class="mcq-options">
+    {% for opt in item.options %}
+    <button type="button" class="mcq-opt" onclick="chooseMCQ(this)">{{ opt }}</button>
+    {% endfor %}
+  </div>
+  {% elif item.type == 'blank' %}
+  <div class="blank-row">
+    <input type="text" class="blank-input" placeholder="Điền từ / cụm từ…" autocomplete="off" spellcheck="false"
+           onkeydown="if(event.key==='Enter'){event.preventDefault();checkBlank(this.closest('.quiz-item'))}">
+    <button class="btn btn-primary btn-sm" onclick="checkBlank(this.closest('.quiz-item'))">Kiểm tra</button>
+  </div>
+  {% else %}
+  <div class="write-box" style="margin-left:2.5rem">
+    <textarea class="write-input" rows="4" placeholder="Viết toàn bộ ý chính bằng lời của bạn… (như làm tự luận)" style="width:100%;background:var(--bg);border:1px solid var(--border);border-radius:10px;color:var(--text);padding:0.75rem;font-size:0.98rem;resize:vertical"></textarea>
+    <button class="btn btn-primary btn-sm" style="margin-top:0.5rem" onclick="revealWrite(this.closest('.quiz-item'))">Hiện đáp án chuẩn để đối chiếu</button>
+  </div>
+  {% endif %}
+  <div class="result"></div>
+</div>
+{% endfor %}
+
+{% if not items %}
+<div class="card"><p>Không có câu ở mức này trong chương {{ section }}.</p></div>
+{% endif %}
+
+<div class="card" style="margin-top:1rem;text-align:center">
+  <p id="finalMsg" style="display:none;margin-bottom:0.75rem;font-weight:600"></p>
+  <div style="display:flex;flex-wrap:wrap;gap:0.5rem;justify-content:center">
+    <button class="btn btn-primary" onclick="location.reload()">🔄 Làm lại chương này</button>
+    {% if level != 'write' and counts.write > 0 %}
+    <a href="/quiz?section={{ section }}&level=write" class="btn btn-secondary">Sang mức Tự luận →</a>
+    {% endif %}
+    {% if not level %}
+    <a href="/quiz?section={{ section }}&level=easy" class="btn btn-secondary">Chỉ làm Dễ</a>
+    {% endif %}
+    <a href="/quiz" class="btn btn-secondary">Chương khác</a>
+  </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<style>
+  .mcq-prompt { font-size: 1.08rem; font-weight: 600; line-height: 1.5; }
+  .mcq-options { display: flex; flex-direction: column; gap: 0.45rem; margin-left: 2.5rem; }
+  .mcq-opt {
+    text-align: left; background: var(--bg); border: 1px solid var(--border);
+    border-radius: 10px; color: var(--text); padding: 0.7rem 1rem; font-size: 0.98rem;
+    cursor: pointer; transition: border-color 0.15s, background 0.15s;
+  }
+  .mcq-opt:hover:not(:disabled) { border-color: var(--accent); background: #0c4a6e44; }
+  .mcq-opt:disabled { cursor: default; opacity: 0.95; }
+  .mcq-opt.pick-correct { border-color: var(--green); background: #064e3b55; }
+  .mcq-opt.pick-wrong { border-color: var(--red); background: #450a0a55; }
+  .mcq-opt.show-correct { border-color: var(--green); background: #064e3b33; }
+  .blank-row { display: flex; gap: 0.5rem; margin: 0.5rem 0 0.25rem 2.5rem; flex-wrap: wrap; }
+  .blank-input {
+    flex: 1; min-width: 160px; background: var(--bg); border: 1px solid var(--border);
+    border-radius: 8px; color: var(--text); padding: 0.55rem 0.75rem; font-size: 1rem;
+  }
+  .blank-input:focus { outline: none; border-color: var(--accent); box-shadow: 0 0 0 2px rgba(56,189,248,0.25); }
+  .blank-input.correct { border-color: var(--green); background: #064e3b33; }
+  .blank-input.wrong { border-color: var(--red); background: #450a0a33; }
+  .quiz-item.done { opacity: 0.97; }
+  @media (max-width: 600px) {
+    .mcq-options, .blank-row { margin-left: 0; }
+  }
+</style>
+<script>
+  let correctCount = 0, triedCount = 0;
+  const total = {{ items|length }};
+  const answered = new Set();
+
+  function updateScore() {
+    document.getElementById('scoreBoard').textContent = `Đúng: ${correctCount} / ${triedCount}`;
+    document.getElementById('progressFill').style.width = (total ? (triedCount / total) * 100 : 0) + '%';
+    if (triedCount === total && total > 0) {
+      const msg = document.getElementById('finalMsg');
+      msg.style.display = 'block';
+      const rate = Math.round((correctCount / total) * 100);
+      if (rate >= 80) msg.textContent = `🎉 Giỏi! ${correctCount}/${total} (${rate}%) – làm lại hoặc sang mức khó hơn`;
+      else if (rate >= 50) msg.textContent = `👍 Ổn! ${correctCount}/${total} (${rate}%) – ôn lại câu sai trong chương này`;
+      else msg.textContent = `💪 ${correctCount}/${total} (${rate}%) – làm lại chương này lần nữa`;
+    }
+  }
+
+  function showResult(item, isOk, correctText) {
+    const res = item.querySelector('.result');
+    res.classList.add('show');
+    res.classList.remove('good', 'low');
+    res.classList.add(isOk ? 'good' : 'low');
+    const tip = item.dataset.tip || '';
+    const explain = item.dataset.explain || '';
+    const key = item.dataset.key || '';
+    res.innerHTML = `
+      <div style="font-weight:700;margin-bottom:0.4rem">${isOk ? '✓ Đúng!' : '✗ Sai – đáp án: <strong>' + correctText + '</strong>'}</div>
+      ${explain ? `<div style="margin-bottom:0.4rem">${explain}</div>` : ''}
+      ${key ? `<div class="key-box" style="font-size:0.9rem;margin:0.4rem 0">${key}</div>` : ''}
+      ${tip ? `<div class="tip">💡 ${tip}</div>` : ''}
+    `;
+  }
+
+  function chooseMCQ(btn) {
+    const item = btn.closest('.quiz-item');
+    if (item.classList.contains('done')) return;
+    const correct = item.dataset.correct;
+    const chosen = btn.textContent.trim();
+    const isOk = chosen === correct;
+    const idx = item.dataset.idx;
+    if (!answered.has(idx)) {
+      answered.add(idx); triedCount++; if (isOk) correctCount++; updateScore();
+    }
+    item.classList.add('done');
+    item.querySelectorAll('.mcq-opt').forEach(o => {
+      o.disabled = true;
+      if (o.textContent.trim() === correct) o.classList.add('show-correct');
+    });
+    btn.classList.add(isOk ? 'pick-correct' : 'pick-wrong');
+    showResult(item, isOk, correct);
+  }
+
+  async function checkBlank(item) {
+    if (!item || item.classList.contains('done')) return;
+    const input = item.querySelector('.blank-input');
+    const answer = (input.value || '').trim();
+    if (!answer) { input.focus(); return; }
+    let answers = [];
+    try { answers = JSON.parse(item.dataset.answers || '[]'); } catch(e) {}
+    const qid = parseInt(item.dataset.qid);
+    const btn = item.querySelector('button');
+    if (btn) btn.disabled = true;
+    try {
+      const r = await fetch('/api/check_blank', {
+        method: 'POST',
+        headers: {'Content-Type': 'application/json'},
+        body: JSON.stringify({ answer, answers, qid })
+      });
+      const data = await r.json();
+      const idx = item.dataset.idx;
+      if (!answered.has(idx)) {
+        answered.add(idx); triedCount++; if (data.correct) correctCount++; updateScore();
+      }
+      input.classList.remove('correct', 'wrong');
+      if (data.correct) {
+        input.classList.add('correct');
+        item.classList.add('done');
+        showResult(item, true, (data.answers || []).join(' / '));
+      } else {
+        input.classList.add('wrong');
+        showResult(item, false, (data.answers || []).join(' / '));
+        if (btn) { btn.disabled = false; btn.textContent = 'Thử lại'; }
+      }
+    } catch (e) {
+      if (btn) btn.disabled = false;
+    }
+  }
+
+  function revealWrite(item) {
+    if (!item || item.classList.contains('done')) return;
+    const ta = item.querySelector('.write-input');
+    const userText = (ta.value || '').trim();
+    const idx = item.dataset.idx;
+    if (!answered.has(idx)) {
+      answered.add(idx); triedCount++;
+      // self-grade: count as tried; user decides if correct
+      correctCount++; // assume self-check, count as done
+      updateScore();
+    }
+    item.classList.add('done');
+    if (ta) ta.disabled = true;
+    const res = item.querySelector('.result');
+    res.classList.add('show', 'good');
+    let points = [];
+    try { points = JSON.parse(item.dataset.points || '[]'); } catch(e) {}
+    const pointsHtml = points.length
+      ? '<ul style="margin:0.4rem 0 0 1.1rem">' + points.map(p => '<li>'+p+'</li>').join('') + '</ul>'
+      : '';
+    res.innerHTML = `
+      <div style="font-weight:700;margin-bottom:0.4rem">📋 Đáp án chuẩn (đối chiếu với bài bạn viết)</div>
+      ${userText ? '<div style="opacity:0.85;margin-bottom:0.5rem;font-size:0.9rem"><em>Bạn đã viết:</em> ' + userText.replace(/</g,'&lt;') + '</div>' : '<div style="opacity:0.7;margin-bottom:0.5rem">Bạn chưa viết gì – vẫn xem đáp án để học.</div>'}
+      <div class="key-box" style="font-size:0.95rem;margin:0.4rem 0">${item.dataset.key || ''}</div>
+      ${pointsHtml}
+      ${item.dataset.tip ? '<div class="tip">💡 ' + item.dataset.tip + '</div>' : ''}
+      <div style="margin-top:0.5rem;font-size:0.85rem;color:var(--muted)">Tự chấm: nếu gần đúng ý chính → coi như Đúng. Viết lại nếu thiếu ý.</div>
+    `;
+  }
+
+</script>
+{% endblock %}

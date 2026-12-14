@@ -1,0 +1,28 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>{% block title %}Ôn tập Ảo hóa – CTK46MMT{% endblock %}</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+  <header class="topbar">
+    <a href="/" class="logo">⚡ Ôn Ảo hóa</a>
+    <nav>
+      <a href="/">Trang chủ</a>
+      <a href="/gon">Ôn siêu gọn</a>
+      <a href="/all">Tất cả câu</a>
+      <a href="/flashcard">Flashcard</a>
+      <a href="/quiz">Quiz</a>
+    </nav>
+  </header>
+  <main class="container">
+    {% block content %}{% endblock %}
+  </main>
+  <footer class="footer">
+    Ôn cấp tốc 1 ngày · Mục tiêu thuộc ~50% ý chính · CTK46MMT
+  </footer>
+  {% block scripts %}{% endblock %}
+</body>
+</html>

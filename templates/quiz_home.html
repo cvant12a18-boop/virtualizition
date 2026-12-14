@@ -1,0 +1,55 @@
+{% extends "base.html" %}
+{% block title %}Chọn chương ôn – Quiz{% endblock %}
+{% block content %}
+<div style="margin-bottom:1rem"><a href="/">← Trang chủ</a></div>
+
+<div class="card">
+  <h2>📖 Chọn chương để ôn</h2>
+  <p style="color:var(--muted)">
+    Mỗi ý kiến thức làm <strong>4 bước</strong>:
+    <strong>🟢 Dễ → 🟡 TB → 🔴 Điền chỗ → ✍️ Tự luận (viết cả đáp án)</strong>.
+    Mức tự luận giống đề mai – viết xong đối chiếu để nhớ lâu.
+  </p>
+</div>
+
+{% if chapter_stats.get('G') %}
+{% set stg = chapter_stats['G'] %}
+<div class="card" style="border:2px solid #e11d48;margin-bottom:1rem">
+  <a href="/quiz?section=G" style="text-decoration:none;color:inherit;display:block">
+    <span class="badge" style="background:#e11d48">⚡ Ôn siêu gọn · {{ sections.G.range }}</span>
+    <h3 style="margin-top:0.4rem">{{ sections.G.name }}</h3>
+    <p style="margin-top:0.5rem">
+      {{ stg.total }} câu · 🟢 {{ stg.easy }} · 🟡 {{ stg.medium }} · 🔴 {{ stg.hard }} · ✍️ {{ stg.write }}
+    </p>
+    <p style="color:#e11d48;margin-top:0.5rem;font-weight:700">Bắt đầu Quiz siêu gọn (khuyên dùng trước thi) →</p>
+  </a>
+</div>
+{% endif %}
+
+<div class="grid">
+  {% for code, info in sections.items() %}
+  {% if code != 'G' %}
+  {% set st = chapter_stats[code] %}
+  <a href="/quiz?section={{ code }}" class="section-card" style="text-decoration:none;color:inherit">
+    <span class="badge" style="background:{{ info.color }}">Chương {{ code }} · {{ info.range }}</span>
+    <h3>{{ info.name }}</h3>
+    <p style="margin-top:0.5rem">
+      {{ st.total }} câu ·
+      🟢 {{ st.easy }} · 🟡 {{ st.medium }} · 🔴 {{ st.hard }} · ✍️ {{ st.write }}
+    </p>
+    <p style="color:var(--accent);margin-top:0.5rem;font-weight:600">Bắt đầu ôn chương {{ code }} →</p>
+  </a>
+  {% endif %}
+  {% endfor %}
+</div>
+
+<div class="card" style="margin-top:1rem">
+  <h3>💡 Cách ôn hiệu quả</h3>
+  <ul class="points">
+    <li>Ưu tiên <strong>Quiz Ôn siêu gọn</strong> trước khi thi (13 ý then chốt).</li>
+    <li>Mỗi ý: <strong>🟢 Dễ → 🟡 TB → 🔴 Điền chỗ → ✍️ Tự luận</strong>.</li>
+    <li>Bước tự luận giống đề mai – viết xong đối chiếu đáp án chuẩn.</li>
+    <li>Chưa thuộc → làm lại 2–3 vòng.</li>
+  </ul>
+</div>
+{% endblock %}

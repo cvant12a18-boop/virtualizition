@@ -1,0 +1,45 @@
+{% extends "base.html" %}
+{% block title %}Ôn tập cấp tốc – Công nghệ ảo hóa{% endblock %}
+{% block content %}
+<div class="hero">
+  <h1>Ôn tập cấp tốc<br>Các công nghệ ảo hóa</h1>
+  <p>Mỗi câu có <strong>ý chính</strong> + giải thích ngắn + mẹo nhớ. Thuộc ý chính rồi diễn đạt bằng lời mình là đủ cho thi tự luận.</p>
+  <div class="stats">
+    <div class="stat"><div class="n">{{ total }}</div><div class="l">câu hỏi</div></div>
+    <div class="stat"><div class="n">4</div><div class="l">phần</div></div>
+    <div class="stat"><div class="n">~50%</div><div class="l">mục tiêu</div></div>
+  </div>
+  <div class="nav-btns" style="justify-content:center">
+    <a href="/gon" class="btn btn-primary">⚡ Ôn siêu gọn</a>
+    <a href="/quiz" class="btn btn-secondary">Làm Quiz</a>
+    <a href="/flashcard" class="btn btn-secondary">Flashcard</a>
+    <a href="/all" class="btn btn-secondary">Xem tất cả</a>
+  </div>
+</div>
+
+<div class="card" style="margin-bottom:1.5rem;border-color:var(--accent)">
+  <h3>📌 Mai thi tự luận?</h3>
+  <p style="margin:0.4rem 0 0.75rem;color:var(--muted)">Đọc trang <strong>Ôn siêu gọn</strong> 15–20 phút trước khi vào phòng thi — toàn bộ ý then chốt đã được rút gọn.</p>
+  <a href="/gon" class="btn btn-primary">Mở Ôn siêu gọn →</a>
+</div>
+
+<div class="grid">
+  {% for code, info in sections.items() %}
+  <a href="/section/{{ code }}" class="section-card" style="text-decoration:none;color:inherit">
+    <span class="badge" style="background:{{ info.color }}">Phần {{ code }} · {{ info.range }}</span>
+    <h3>{{ info.name }}</h3>
+    <p>{{ stats[code] }} câu · Ý chính + bảng so sánh + mẹo nhớ</p>
+  </a>
+  {% endfor %}
+</div>
+
+<div class="card" style="margin-top:1.5rem">
+  <h3>💡 Cách ôn 1 ngày</h3>
+  <ul class="points">
+    <li><strong>Buổi sáng:</strong> Đọc nhanh toàn bộ ý chính (All / từng phần). Chỉ đọc key, không cần thuộc hết.</li>
+    <li><strong>Buổi trưa:</strong> Flashcard 2–3 vòng. Lật thẻ, tự nói ý chính trước khi xem đáp án.</li>
+    <li><strong>Buổi chiều:</strong> Quiz trắc nghiệm 4 đáp án – chọn xong hiện giải thích + mẹo nhớ ngay.</li>
+    <li><strong>Buổi tối:</strong> Ôn lại những câu sai / mẹo nhớ (vMotion–HA–FT, IaaS–PaaS–SaaS, RAID, NAS–SAN…).</li>
+  </ul>
+</div>
+{% endblock %}

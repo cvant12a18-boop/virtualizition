@@ -1,0 +1,88 @@
+{% extends "base.html" %}
+{% block title %}Flashcard – Ôn ảo hóa{% endblock %}
+{% block content %}
+<div class="flash-wrap">
+  <div style="margin-bottom:0.75rem;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:0.5rem">
+    <a href="/">← Trang chủ</a>
+    <div>
+      {% for code, info in sections.items() %}
+      <a href="/flashcard?section={{ code }}" class="btn btn-sm {% if section == code %}btn-primary{% else %}btn-secondary{% endif %}" style="margin:0 2px">{{ code }}</a>
+      {% endfor %}
+      <a href="/flashcard" class="btn btn-sm {% if not section %}btn-primary{% else %}btn-secondary{% endif %}" style="margin:0 2px">Tất cả</a>
+    </div>
+  </div>
+
+  <div class="progress-bar"><div class="fill" id="progress" style="width:0%"></div></div>
+  <p style="color:var(--muted);font-size:0.9rem" id="counter">1 / {{ questions|length }}</p>
+
+  <div class="flash-card" id="card" onclick="flip()">
+    <div class="label" id="label">Câu hỏi · bấm để lật</div>
+    <div class="q-text" id="front"></div>
+    <div class="answer" id="back" style="display:none"></div>
+  </div>
+
+  <div class="flash-nav">
+    <button class="btn btn-secondary" onclick="prev()">← Trước</button>
+    <button class="btn btn-primary" onclick="flip()">Lật thẻ</button>
+    <button class="btn btn-secondary" onclick="next()">Sau →</button>
+  </div>
+  <p style="margin-top:1rem;color:var(--muted);font-size:0.85rem">Phím: ← → lật Space · Tự nói ý chính trước khi lật</p>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+  const data = {{ questions | tojson }};
+  let idx = 0;
+  let flipped = false;
+
+  function render() {
+    if (!data.length) {
+      document.getElementById('front').textContent = 'Không có câu hỏi';
+      return;
+    }
+    const q = data[idx];
+    flipped = false;
+    document.getElementById('label').textContent = `Câu ${q.id} · Phần ${q.section} · bấm để lật`;
+    document.getElementById('front').style.display = 'block';
+    document.getElementById('front').textContent = q.question;
+    document.getElementById('back').style.display = 'none';
+    document.getElementById('counter').textContent = `${idx + 1} / ${data.length}`;
+    document.getElementById('progress').style.width = `${((idx + 1) / data.length) * 100}%`;
+  }
+
+  function flip() {
+    if (!data.length) return;
+    flipped = !flipped;
+    const q = data[idx];
+    if (flipped) {
+      document.getElementById('label').textContent = `Câu ${q.id} · Ý chính`;
+      document.getElementById('front').style.display = 'none';
+      const back = document.getElementById('back');
+      back.style.display = 'block';
+      back.innerHTML = `<div class="key-box" style="font-size:1rem">${q.key}</div>
+        <ul class="points">${q.points.map(p => `<li>${p}</li>`).join('')}</ul>
+        ${q.tip ? `<div class="tip">💡 ${q.tip}</div>` : ''}`;
+    } else {
+      document.getElementById('label').textContent = `Câu ${q.id} · Phần ${q.section} · bấm để lật`;
+      document.getElementById('front').style.display = 'block';
+      document.getElementById('back').style.display = 'none';
+    }
+  }
+
+  function next() {
+    if (idx < data.length - 1) { idx++; render(); }
+  }
+  function prev() {
+    if (idx > 0) { idx--; render(); }
+  }
+
+  document.addEventListener('keydown', e => {
+    if (e.code === 'Space') { e.preventDefault(); flip(); }
+    if (e.code === 'ArrowRight') next();
+    if (e.code === 'ArrowLeft') prev();
+  });
+
+  render();
+</script>
+{% endblock %}

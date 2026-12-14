@@ -1,0 +1,28 @@
+{% extends "base.html" %}
+{% block title %}Phần {{ section }} – {{ info.name }}{% endblock %}
+{% block content %}
+<div style="margin-bottom:1rem">
+  <a href="/">← Trang chủ</a>
+</div>
+<div class="card">
+  <span class="badge-sec" style="background:{{ info.color }}">Phần {{ section }}</span>
+  <h2 style="margin-top:0.5rem">{{ info.name }}</h2>
+  <p style="color:var(--muted)">Câu {{ info.range }} · {{ questions|length }} câu</p>
+  <div class="nav-btns">
+    <a href="/flashcard?section={{ section }}" class="btn btn-primary btn-sm">Flashcard phần này</a>
+    <a href="/quiz?section={{ section }}" class="btn btn-secondary btn-sm">Quiz phần này</a>
+  </div>
+</div>
+
+<ul class="q-list">
+  {% for q in questions %}
+  <li>
+    <span class="num">{{ q.id }}</span>
+    <div>
+      <a href="/q/{{ q.id }}"><strong>{{ q.question }}</strong></a>
+      <div style="color:var(--muted);font-size:0.9rem;margin-top:0.2rem">{{ q.key[:90] }}{% if q.key|length > 90 %}…{% endif %}</div>
+    </div>
+  </li>
+  {% endfor %}
+</ul>
+{% endblock %}

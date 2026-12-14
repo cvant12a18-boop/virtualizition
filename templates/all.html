@@ -1,0 +1,28 @@
+{% extends "base.html" %}
+{% block title %}Tất cả câu hỏi – Ôn ảo hóa{% endblock %}
+{% block content %}
+<div style="margin-bottom:1rem">
+  <a href="/">← Trang chủ</a>
+</div>
+<div class="card">
+  <h2>Tất cả {{ questions|length }} câu</h2>
+  <p style="color:var(--muted)">Bấm vào câu để xem chi tiết (ẩn/hiện ý chính).</p>
+</div>
+
+{% set current = namespace(sec='') %}
+{% for q in questions %}
+  {% if q.section != current.sec %}
+    {% set current.sec = q.section %}
+    <h3 style="margin:1.5rem 0 0.75rem;display:flex;align-items:center;gap:0.5rem">
+      <span class="badge-sec" style="background:{{ sections[q.section].color }}">{{ q.section }}</span>
+      {{ sections[q.section].name }}
+    </h3>
+  {% endif %}
+  <div class="card" style="padding:0.9rem 1.1rem">
+    <a href="/q/{{ q.id }}" style="color:inherit;text-decoration:none">
+      <strong>Câu {{ q.id }}. {{ q.question }}</strong>
+    </a>
+    <div style="color:var(--muted);font-size:0.9rem;margin-top:0.35rem">{{ q.key }}</div>
+  </div>
+{% endfor %}
+{% endblock %}
